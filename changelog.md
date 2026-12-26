@@ -9,6 +9,9 @@
   all of the inheritable handles of the parent process.
 * On Windows, process spawned with `close_fds = True` can now be spawned
   concurrently with eachother.
+* On POSIX, report a meaningful error when `child_user` doesn't exist, and fix
+  `child_user` on platforms where `sysconf(_SC_GETPW_R_SIZE_MAX)` returns -1
+  (e.g. musl).
 
 ## 1.6.30.0 *June 2026*
 

@@ -216,15 +216,27 @@ do_spawn_fork (char *const args[],
             // switching to.
             struct passwd pw;
             struct passwd *res = NULL;
-            int buf_len = sysconf(_SC_GETPW_R_SIZE_MAX);
+            // N.B. sysconf returns -1 if there is no fixed limit (e.g. on musl).
+            long buf_len = sysconf(_SC_GETPW_R_SIZE_MAX);
+            if (buf_len <= 0) {
+                buf_len = 16384;
+            }
             // TODO: Strictly speaking malloc is a no-no after fork() since it
             // may try to take a lock
             char *buf = malloc(buf_len);
+            if (buf == NULL) {
+                child_failed(forkCommunicationFds[1], "malloc");
+            }
             gid_t suppl_gid = childGroup ? *childGroup : getgid();
-            if ( getpwuid_r(*childUser, &pw, buf, buf_len, &res) != 0) {
+            // getpwuid_r returns the error rather than setting errno.
+            int err = getpwuid_r(*childUser, &pw, buf, buf_len, &res);
+            if ( err != 0) {
+                errno = err;
                 child_failed(forkCommunicationFds[1], "getpwuid");
             }
             if ( res == NULL ) {
+                // No such user; this isn't considered an error by getpwuid_r.
+                errno = EINVAL;
                 child_failed(forkCommunicationFds[1], "getpwuid");
             }
             if ( initgroups(res->pw_name, suppl_gid) != 0) {
