@@ -147,7 +147,11 @@ runInteractiveProcess (char *const args[],
                        int flags,
                        char **failed_doing)
 {
-    struct std_handle stdInHdl, stdOutHdl, stdErrHdl;
+    // Initialise these so that the cleanup in the fail path below never looks at
+    // a handle which init_std_handle has not yet set up.
+    struct std_handle stdInHdl  = { .behavior = STD_HANDLE_CLOSE };
+    struct std_handle stdOutHdl = { .behavior = STD_HANDLE_CLOSE };
+    struct std_handle stdErrHdl = { .behavior = STD_HANDLE_CLOSE };
     ProcHandle r;
 
     // A bit of paranoia to ensure that we catch if we fail to set this on

@@ -9,6 +9,8 @@
   all of the inheritable handles of the parent process.
 * On Windows, process spawned with `close_fds = True` can now be spawned
   concurrently with eachother.
+* On POSIX, don't close unrelated file descriptors when creating the pipes for
+  the standard handles fails (e.g. with `EMFILE`).
 
 ## 1.6.30.0 *June 2026*
 
