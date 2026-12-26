@@ -44,6 +44,7 @@ isWindows = False
 main :: IO ()
 main = do
     testDoesNotExist
+    testDoesNotExistEnv
     testModifiers
     testSubdirectories
     testBinaryHandles
@@ -76,6 +77,20 @@ testDoesNotExist = run "non-existent executable" $ do
     res <- handle (return . Left . isDoesNotExistError) $ do
         (_, _, _, ph) <- createProcess (proc "definitelydoesnotexist" [])
             { close_fds = True
+            }
+        fmap Right $ waitForProcess ph
+    case res of
+        Left True -> return ()
+        _ -> error $ show res
+
+-- As above, but with a custom environment. On platforms without execvpe this
+-- takes a different code path, which used to report a bogus errno.
+testDoesNotExistEnv :: IO ()
+testDoesNotExistEnv = run "non-existent executable with custom environment" $ do
+    res <- handle (return . Left . isDoesNotExistError) $ do
+        (_, _, _, ph) <- createProcess (proc "definitelydoesnotexist" [])
+            { close_fds = True
+            , env = Just [("PATH", "/bin:/usr/bin")]
             }
         fmap Right $ waitForProcess ph
     case res of

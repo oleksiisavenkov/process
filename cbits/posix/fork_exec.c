@@ -163,7 +163,9 @@ do_spawn_fork (char *const args[],
     if (environment) {
         exec_path = find_executable(workingDirectory, args[0]);
         if (exec_path == NULL) {
-            errno = -ENOENT;
+            close(forkCommunicationFds[0]);
+            close(forkCommunicationFds[1]);
+            errno = ENOENT;
             *failed_doing = "find_executable";
             return -1;
         }

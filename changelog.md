@@ -9,6 +9,9 @@
   all of the inheritable handles of the parent process.
 * On Windows, process spawned with `close_fds = True` can now be spawned
   concurrently with eachother.
+* On platforms without `execvpe` (e.g. macOS), report a missing executable as a
+  "does not exist" error when a custom `env` is given, and don't leak two file
+  descriptors.
 
 ## 1.6.30.0 *June 2026*
 
